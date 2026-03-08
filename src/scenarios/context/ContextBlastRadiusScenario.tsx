@@ -1,3 +1,5 @@
+// src/scenarios/context/ContextBlastRadiusScenario.tsx
+
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { useMeasuredAction } from "../../hooks/useMeasuredAction";
 import { useRenderLogger } from "../../hooks/useRenderLogger";
@@ -20,7 +22,7 @@ const TextContext = createContext<string>("");
 const SetTextContext =
   createContext<React.Dispatch<React.SetStateAction<string>>>(() => undefined);
 
-function CombinedCountConsumer() {
+const CombinedCountConsumer = React.memo(function CombinedCountConsumer() {
   const value = useContext(CombinedContext);
   useRenderLogger("CombinedCountConsumer");
 
@@ -29,9 +31,9 @@ function CombinedCountConsumer() {
   }
 
   return <div>Combined count consumer: {value.count}</div>;
-}
+});
 
-function CombinedTextConsumer() {
+const CombinedTextConsumer = React.memo(function CombinedTextConsumer() {
   const value = useContext(CombinedContext);
   useRenderLogger("CombinedTextConsumer");
 
@@ -40,26 +42,29 @@ function CombinedTextConsumer() {
   }
 
   return <div>Combined text consumer: {value.text || "(empty)"}</div>;
-}
+});
 
-function SplitCountConsumer() {
+const SplitCountConsumer = React.memo(function SplitCountConsumer() {
   const count = useContext(CountContext);
   useRenderLogger("SplitCountConsumer");
 
   return <div>Split count consumer: {count}</div>;
-}
+});
 
-function SplitTextConsumer() {
+const SplitTextConsumer = React.memo(function SplitTextConsumer() {
   const text = useContext(TextContext);
   useRenderLogger("SplitTextConsumer");
 
   return <div>Split text consumer: {text || "(empty)"}</div>;
-}
+});
 
 function CombinedProviderDemo() {
   const measure = useMeasuredAction("ContextBlastRadiusScenario:Combined");
   const [count, setCount] = useState(0);
   const [text, setText] = useState("");
+  const [themeTick, setThemeTick] = useState(0);
+
+  useRenderLogger("CombinedProviderDemo");
 
   const value = useMemo(
     () => ({
@@ -71,12 +76,15 @@ function CombinedProviderDemo() {
     [count, text]
   );
 
-  useRenderLogger("CombinedProviderDemo");
-
   return (
     <CombinedContext.Provider value={value}>
       <div style={panelStyle}>
         <h4>Single combined context</h4>
+        <p style={descriptionStyle}>
+          Both consumers subscribe to the same context value object. Changing
+          either field should rerender both memoized consumers.
+        </p>
+
         <div style={toolbarStyle}>
           <button
             onClick={() =>
@@ -97,10 +105,22 @@ function CombinedProviderDemo() {
             }
             placeholder="Change text"
           />
+
+          <button
+            onClick={() =>
+              measure("combined-unrelated-parent-update", () => {
+                setThemeTick((prev) => prev + 1);
+              })
+            }
+          >
+            Unrelated parent update ({themeTick})
+          </button>
         </div>
 
-        <CombinedCountConsumer />
-        <CombinedTextConsumer />
+        <div style={stackStyle}>
+          <CombinedCountConsumer />
+          <CombinedTextConsumer />
+        </div>
       </div>
     </CombinedContext.Provider>
   );
@@ -110,6 +130,7 @@ function SplitProviderDemo() {
   const measure = useMeasuredAction("ContextBlastRadiusScenario:Split");
   const [count, setCount] = useState(0);
   const [text, setText] = useState("");
+  const [themeTick, setThemeTick] = useState(0);
 
   useRenderLogger("SplitProviderDemo");
 
@@ -120,6 +141,12 @@ function SplitProviderDemo() {
           <SetTextContext.Provider value={setText}>
             <div style={panelStyle}>
               <h4>Split contexts</h4>
+              <p style={descriptionStyle}>
+                Each consumer subscribes to a narrower context. Changing text
+                should not rerender the memoized count consumer, and changing
+                count should not rerender the memoized text consumer.
+              </p>
+
               <div style={toolbarStyle}>
                 <button
                   onClick={() =>
@@ -140,10 +167,22 @@ function SplitProviderDemo() {
                   }
                   placeholder="Change text"
                 />
+
+                <button
+                  onClick={() =>
+                    measure("split-unrelated-parent-update", () => {
+                      setThemeTick((prev) => prev + 1);
+                    })
+                  }
+                >
+                  Unrelated parent update ({themeTick})
+                </button>
               </div>
 
-              <SplitCountConsumer />
-              <SplitTextConsumer />
+              <div style={stackStyle}>
+                <SplitCountConsumer />
+                <SplitTextConsumer />
+              </div>
             </div>
           </SetTextContext.Provider>
         </TextContext.Provider>
@@ -160,9 +199,26 @@ export function ContextBlastRadiusScenario() {
       <div style={scenarioStyle}>
         <h3>Context Blast Radius Scenario</h3>
         <p>
-          In the combined provider, changing one value rerenders all consumers.
-          In the split version, consumers subscribe more narrowly.
+          This version isolates parent rerenders from context-driven rerenders.
+          The consumers are memoized, so unrelated parent updates should not
+          rerender them. That makes the context subscription difference visible.
         </p>
+
+        <ul style={listStyle}>
+          <li>
+            In the <strong>combined</strong> version, changing count or text
+            should rerender both consumers.
+          </li>
+          <li>
+            In the <strong>split</strong> version, changing count should rerender
+            only the count consumer, and changing text should rerender only the
+            text consumer.
+          </li>
+          <li>
+            The <strong>unrelated parent update</strong> button should rerender
+            the provider demo, but not the memoized consumers.
+          </li>
+        </ul>
 
         <div style={twoColumnStyle}>
           <CombinedProviderDemo />
@@ -194,4 +250,23 @@ const panelStyle: React.CSSProperties = {
   border: "1px solid #ccc",
   borderRadius: 8,
   padding: 12,
+  display: "grid",
+  gap: 12,
+};
+
+const stackStyle: React.CSSProperties = {
+  display: "grid",
+  gap: 8,
+};
+
+const descriptionStyle: React.CSSProperties = {
+  margin: 0,
+  opacity: 0.85,
+};
+
+const listStyle: React.CSSProperties = {
+  margin: 0,
+  paddingLeft: 20,
+  display: "grid",
+  gap: 6,
 };
