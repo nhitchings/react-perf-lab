@@ -25,7 +25,11 @@ const routeGroups: RouteGroup[] = [
   {
     key: "stores",
     title: "Stores",
-    routeIds: ["zustand-vs-context"],
+    routeIds: [
+      "zustand-vs-context",
+      "derived-state-architecture",
+      "server-state-manual-vs-cache",
+    ],
   },
   {
     key: "lists",

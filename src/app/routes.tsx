@@ -8,6 +8,8 @@ import { KeysReconciliationScenario } from "../scenarios/lists/KeysReconciliatio
 import { VirtualizedListScenario } from "../scenarios/lists/VirtualizedListScenario";
 import { DerivedListScenario } from "../scenarios/memo/DerivedListScenario";
 import { ParentChildMemoScenario } from "../scenarios/memo/ParentChildMemoScenario";
+import { DerivedStateArchitectureScenario } from "../scenarios/stores/DerivedStateArchitectureScenario";
+import { ServerStateManualVsCacheScenario } from "../scenarios/stores/ServerStateManualVsCacheScenario";
 import { ZustandVsContextScenario } from "../scenarios/stores/ZustandVsContextScenario";
 
 export type LabRoute = {
@@ -56,6 +58,22 @@ export const routes: LabRoute[] = [
     description:
       "Compare selector-based store subscriptions against a combined context provider.",
     element: <ZustandVsContextScenario />,
+  },
+  {
+    id: "derived-state-architecture",
+    path: "/derived-state-architecture",
+    title: "Derived State Architecture",
+    description:
+      "Compare stored derived state via effects versus computed derived state on read.",
+    element: <DerivedStateArchitectureScenario />,
+  },
+  {
+    id: "server-state-manual-vs-cache",
+    path: "/server-state-manual-vs-cache",
+    title: "Server State: Manual vs Cache",
+    description:
+      "Compare duplicate manual requests against a deduped shared cache approach.",
+    element: <ServerStateManualVsCacheScenario />,
   },
   {
     id: "keys-reconciliation",
