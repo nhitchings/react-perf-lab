@@ -25,18 +25,41 @@ export type MetricsSnapshot = {
   }>;
   measures: MeasureMetric[];
   profilerEntries: ProfilerMetric[];
+  actionRenderDiffs: ActionRenderDiffMetric[];
+};
+
+export type ActionRenderDiffMetric = {
+  scenario: string;
+  action: string;
+  duration: number;
+  timestamp: number;
+  rerenderedComponents: Array<{
+    name: string;
+    delta: number;
+    finalCount: number;
+  }>;
+};
+
+type PendingAction = {
+  scenario: string;
+  action: string;
+  timestamp: number;
+  baselineRenderCounts: Map<string, number>;
 };
 
 class MetricsStore {
   private renderCounts = new Map<string, number>();
   private measures: MeasureMetric[] = [];
   private profilerEntries: ProfilerMetric[] = [];
+  private actionRenderDiffs: ActionRenderDiffMetric[] = [];
+  private pendingActions = new Map<string, PendingAction>();
   private listeners = new Set<() => void>();
 
   private snapshot: MetricsSnapshot = {
     renderCounts: [],
     measures: [],
     profilerEntries: [],
+    actionRenderDiffs: [],
   };
 
   subscribe = (listener: () => void) => {
@@ -56,6 +79,7 @@ class MetricsStore {
       ),
       measures: [...this.measures],
       profilerEntries: [...this.profilerEntries],
+      actionRenderDiffs: [...this.actionRenderDiffs],
     };
   }
 
@@ -80,6 +104,43 @@ class MetricsStore {
     this.emit();
   }
 
+  startAction(actionId: string, scenario: string, action: string, timestamp: number) {
+    this.pendingActions.set(actionId, {
+      scenario,
+      action,
+      timestamp,
+      baselineRenderCounts: new Map(this.renderCounts),
+    });
+  }
+
+  finishAction(actionId: string, duration: number) {
+    const pending = this.pendingActions.get(actionId);
+    if (!pending) {
+      return;
+    }
+
+    this.pendingActions.delete(actionId);
+
+    const rerenderedComponents = Array.from(this.renderCounts.entries())
+      .map(([name, finalCount]) => {
+        const baselineCount = pending.baselineRenderCounts.get(name) ?? 0;
+        const delta = finalCount - baselineCount;
+        return { name, delta, finalCount };
+      })
+      .filter((item) => item.delta > 0)
+      .sort((a, b) => b.delta - a.delta || a.name.localeCompare(b.name));
+
+    this.actionRenderDiffs.push({
+      scenario: pending.scenario,
+      action: pending.action,
+      duration,
+      timestamp: pending.timestamp,
+      rerenderedComponents,
+    });
+
+    this.emit();
+  }
+
   recordProfiler(metric: ProfilerMetric) {
     this.profilerEntries.push(metric);
     this.emit();
@@ -89,6 +150,8 @@ class MetricsStore {
     this.renderCounts.clear();
     this.measures = [];
     this.profilerEntries = [];
+    this.actionRenderDiffs = [];
+    this.pendingActions.clear();
     this.emit();
   }
 }

@@ -175,12 +175,16 @@ a:hover {
 
 .metrics-panel {
   margin-top: 0.75rem;
-  max-height: calc(100vh - 0.75rem);
-  box-sizing: border-box;
-  overflow-y: scroll;
 }
 
 .metrics-actions {
+  margin-bottom: 1rem;
+}
+
+.metrics-toggles {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
   margin-bottom: 1rem;
 }
 
@@ -196,10 +200,19 @@ a:hover {
   font-size: 0.95rem;
 }
 
+.metrics-subtext {
+  margin-top: 0.2rem;
+  font-size: 0.65rem;
+  color: #6b7280;
+}
+
 .metrics-dock {
   width: min(420px, 38vw);
   overflow: hidden;
   transition: width 170ms ease, opacity 170ms ease;
+  max-height: calc(100vh - 0.75rem);
+  box-sizing: border-box;
+  overflow-y: scroll;
 }
 
 .metrics-dock-hidden {

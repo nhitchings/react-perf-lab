@@ -7,6 +7,9 @@ export function useMeasuredAction(scenario: string) {
       const id = `${scenario}:${action}:${performance.now()}`;
       const startMark = `${id}:start`;
       const endMark = `${id}:end`;
+      const actionTimestamp = Date.now();
+
+      metricsStore.startAction(id, scenario, action, actionTimestamp);
 
       performance.mark(startMark);
 
@@ -24,7 +27,13 @@ export function useMeasuredAction(scenario: string) {
           scenario,
           action,
           duration,
-          timestamp: Date.now(),
+          timestamp: actionTimestamp,
+        });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            metricsStore.finishAction(id, duration);
+          });
         });
 
         console.log(
