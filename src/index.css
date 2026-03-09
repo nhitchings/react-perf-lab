@@ -35,9 +35,21 @@ a:hover {
 .app-shell {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
   gap: 1rem;
   align-items: start;
+}
+
+.app-shell-dock-small {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+}
+
+.app-shell-dock-wide {
+  grid-template-columns: minmax(0, 1fr) minmax(640px, 760px);
+}
+
+.app-shell-dock-hidden {
+  grid-template-columns: minmax(0, 1fr) 0;
 }
 
 .app-main {
@@ -50,6 +62,12 @@ a:hover {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
+}
+
+.app-header-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .app-nav {
@@ -248,6 +266,9 @@ a:hover {
 }
 
 .metrics-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
   margin-bottom: 1rem;
 }
 
@@ -272,36 +293,167 @@ a:hover {
 
 .metrics-subtext {
   margin-top: 0.2rem;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: #6b7280;
 }
 
-.metrics-dock {
-  width: min(420px, 38vw);
-  overflow: hidden;
-  transition: width 170ms ease, opacity 170ms ease;
-  max-height: calc(100vh - 0.75rem);
-  box-sizing: border-box;
-  overflow-y: scroll;
+.metrics-inline-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 0.5rem;
 }
 
-.metrics-dock-hidden {
-  width: 0;
+.metrics-control {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 120px;
+}
+
+.metrics-control span {
+  font-size: 0.75rem;
+  color: #4b5563;
+}
+
+.metrics-select {
+  border: 1px solid #d2dbf0;
+  border-radius: 0.45rem;
+  padding: 0.25rem 0.45rem;
+  min-height: 2rem;
+  background: #ffffff;
+  color: #111827;
+}
+
+.metrics-table-wrap {
+  overflow-x: auto;
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.metrics-table th,
+.metrics-table td {
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0.35rem 0.45rem;
+  white-space: nowrap;
+}
+
+.metrics-table th {
+  color: #4b5563;
+  font-weight: 700;
+}
+
+.metrics-chip {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.08rem 0.45rem;
+  font-weight: 600;
+}
+
+.metrics-chip-ok {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.metrics-chip-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.metrics-chip-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.metrics-inline-btn {
+  margin-left: 0.5rem;
+}
+
+.metrics-diff-block {
+  margin-top: 0.5rem;
+}
+
+.metrics-dock {
+  overflow: hidden;
+  transition: opacity 170ms ease;
+}
+
+.app-shell-dock-hidden .metrics-dock {
   opacity: 0;
   pointer-events: none;
 }
 
 .metrics-dock-inner {
-  width: min(420px, 38vw);
+  width: 100%;
   border: 1px solid #dbe2f1;
   border-radius: 0.75rem;
   padding: 1rem;
   background: #ffffff;
+  max-height: calc(100vh - 0.75rem);
+  box-sizing: border-box;
+  overflow-y: scroll;
 }
 
 .metrics-dock-title {
   margin: 0;
   font-size: 1.1rem;
+}
+
+.metrics-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.metrics-dock-controls {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.dock-icon {
+  display: block;
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.dock-icon::before,
+.dock-icon::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.dock-icon-small::before {
+  left: 1px;
+  width: 5px;
+}
+
+.dock-icon-small::after {
+  right: 1px;
+  width: 8px;
+}
+
+.dock-icon-wide::before {
+  left: 1px;
+  width: 3px;
+}
+
+.dock-icon-wide::after {
+  right: 1px;
+  width: 10px;
 }
 
 .metrics-dock-subtitle {
@@ -358,6 +510,8 @@ a:hover {
   }
 
   .metrics-dock,
+  .metrics-dock-small,
+  .metrics-dock-wide,
   .metrics-dock-inner {
     width: 100%;
     max-width: 100%;

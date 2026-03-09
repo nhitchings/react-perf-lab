@@ -35,7 +35,12 @@ const routeGroups: RouteGroup[] = [
 ];
 
 export default function App() {
-  const [metricsOpen, setMetricsOpen] = useState(true);
+  const [metricsDockMode, setMetricsDockMode] = useState<
+    "small" | "wide" | "hidden"
+  >("small");
+  const [lastVisibleDockMode, setLastVisibleDockMode] = useState<"small" | "wide">(
+    "small"
+  );
   const groupedRoutes = routeGroups
     .map((group) => ({
       ...group,
@@ -48,15 +53,25 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="app-shell">
+      <div className={cn("app-shell", `app-shell-dock-${metricsDockMode}`)}>
         <div className="app-main">
           <div className="app-header-row">
             <h2>React Performance Lab</h2>
             <Button
               variant="outline"
-              onClick={() => setMetricsOpen((prev) => !prev)}
+              size="sm"
+              onClick={() => {
+                if (metricsDockMode === "hidden") {
+                  setMetricsDockMode(lastVisibleDockMode);
+                } else {
+                  setLastVisibleDockMode(
+                    metricsDockMode === "wide" ? "wide" : "small"
+                  );
+                  setMetricsDockMode("hidden");
+                }
+              }}
             >
-              {metricsOpen ? "Hide Metrics" : "Show Metrics"}
+              {metricsDockMode === "hidden" ? "Show Metrics" : "Hide Metrics"}
             </Button>
           </div>
 
@@ -106,9 +121,37 @@ export default function App() {
           </Routes>
         </div>
 
-        <aside className={cn("metrics-dock", !metricsOpen && "metrics-dock-hidden")}>
+        <aside className="metrics-dock">
           <div className="metrics-dock-inner">
-            <h3 className="metrics-dock-title">Metrics Panel</h3>
+            <div className="metrics-dock-header">
+              <h3 className="metrics-dock-title">Metrics Panel</h3>
+              <div className="metrics-dock-controls">
+                <Button
+                  variant={metricsDockMode === "small" ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => {
+                    setLastVisibleDockMode("small");
+                    setMetricsDockMode("small");
+                  }}
+                  aria-label="Small metrics panel"
+                  title="Small"
+                >
+                  <span aria-hidden="true" className="dock-icon dock-icon-small" />
+                </Button>
+                <Button
+                  variant={metricsDockMode === "wide" ? "default" : "outline"}
+                  size="icon"
+                  onClick={() => {
+                    setLastVisibleDockMode("wide");
+                    setMetricsDockMode("wide");
+                  }}
+                  aria-label="Wide metrics panel"
+                  title="Wide"
+                >
+                  <span aria-hidden="true" className="dock-icon dock-icon-wide" />
+                </Button>
+              </div>
+            </div>
             <p className="metrics-dock-subtitle">
               Live render counts, profiler timings, and measured actions.
             </p>

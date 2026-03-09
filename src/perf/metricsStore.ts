@@ -94,6 +94,36 @@ class MetricsStore {
     return this.snapshot;
   };
 
+  exportSnapshot = (): MetricsSnapshot => {
+    return {
+      renderCounts: this.snapshot.renderCounts.map((item) => ({ ...item })),
+      measures: this.snapshot.measures.map((item) => ({ ...item })),
+      profilerEntries: this.snapshot.profilerEntries.map((item) => ({ ...item })),
+      actionRenderDiffs: this.snapshot.actionRenderDiffs.map((item) => ({
+        ...item,
+        rerenderedComponents: item.rerenderedComponents.map((component) => ({
+          ...component,
+        })),
+      })),
+    };
+  };
+
+  loadSnapshot = (snapshot: MetricsSnapshot) => {
+    this.renderCounts = new Map(
+      snapshot.renderCounts.map((item) => [item.name, item.count])
+    );
+    this.measures = snapshot.measures.map((item) => ({ ...item }));
+    this.profilerEntries = snapshot.profilerEntries.map((item) => ({ ...item }));
+    this.actionRenderDiffs = snapshot.actionRenderDiffs.map((item) => ({
+      ...item,
+      rerenderedComponents: item.rerenderedComponents.map((component) => ({
+        ...component,
+      })),
+    }));
+    this.pendingActions.clear();
+    this.emit();
+  };
+
   recordRender(name: string, count: number) {
     this.renderCounts.set(name, count);
     this.emit();

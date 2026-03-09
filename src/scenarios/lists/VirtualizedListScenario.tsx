@@ -1,7 +1,8 @@
-import { useMemo, useState, type UIEvent } from "react";
+import { Profiler, useMemo, useState, type ReactNode, type UIEvent } from "react";
 import { useMeasuredAction } from "../../hooks/useMeasuredAction";
 import { useRenderLogger } from "../../hooks/useRenderLogger";
 import { ProfiledSection } from "../../perf/ProfiledSection";
+import { metricsStore } from "../../perf/metricsStore";
 
 type RowItem = {
   id: number;
@@ -89,11 +90,41 @@ function WindowedListPanel({ items }: { items: RowItem[] }) {
   );
 }
 
+function PanelActionProfiler({
+  id,
+  action,
+  children,
+}: {
+  id: string;
+  action: string;
+  children: ReactNode;
+}) {
+  return (
+    <Profiler
+      id={id}
+      onRender={(profilerId, phase, actualDuration) => {
+        if (phase !== "update" || action === "idle") {
+          return;
+        }
+        metricsStore.recordMeasure({
+          scenario: profilerId,
+          action,
+          duration: actualDuration,
+          timestamp: Date.now(),
+        });
+      }}
+    >
+      {children}
+    </Profiler>
+  );
+}
+
 export function VirtualizedListScenario() {
   const measure = useMeasuredAction("VirtualizedListScenario");
   const [query, setQuery] = useState("");
   const [unrelatedTick, setUnrelatedTick] = useState(0);
   const [size, setSize] = useState(4000);
+  const [lastAction, setLastAction] = useState("idle");
 
   useRenderLogger("VirtualizedListScenario");
 
@@ -123,6 +154,7 @@ export function VirtualizedListScenario() {
             value={query}
             onChange={(event) =>
               measure("change-filter-query", () => {
+                setLastAction("change-filter-query");
                 setQuery(event.target.value);
               })
             }
@@ -132,6 +164,7 @@ export function VirtualizedListScenario() {
           <button
             onClick={() =>
               measure("increase-list-size", () => {
+                setLastAction("increase-list-size");
                 setSize((prev) => prev + 1000);
               })
             }
@@ -142,6 +175,7 @@ export function VirtualizedListScenario() {
           <button
             onClick={() =>
               measure("decrease-list-size", () => {
+                setLastAction("decrease-list-size");
                 setSize((prev) => Math.max(1000, prev - 1000));
               })
             }
@@ -152,6 +186,7 @@ export function VirtualizedListScenario() {
           <button
             onClick={() =>
               measure("unrelated-parent-update", () => {
+                setLastAction("unrelated-parent-update");
                 setUnrelatedTick((prev) => prev + 1);
               })
             }
@@ -161,12 +196,22 @@ export function VirtualizedListScenario() {
         </div>
 
         <div className="scenario-two-column">
-          <ProfiledSection id="VirtualizedListScenario:FullListPanel">
-            <FullListPanel items={filtered} />
-          </ProfiledSection>
-          <ProfiledSection id="VirtualizedListScenario:WindowedListPanel">
-            <WindowedListPanel items={filtered} />
-          </ProfiledSection>
+          <PanelActionProfiler
+            id="VirtualizedListScenario:FullListPanel"
+            action={lastAction}
+          >
+            <ProfiledSection id="VirtualizedListScenario:FullListPanel">
+              <FullListPanel items={filtered} />
+            </ProfiledSection>
+          </PanelActionProfiler>
+          <PanelActionProfiler
+            id="VirtualizedListScenario:WindowedListPanel"
+            action={lastAction}
+          >
+            <ProfiledSection id="VirtualizedListScenario:WindowedListPanel">
+              <WindowedListPanel items={filtered} />
+            </ProfiledSection>
+          </PanelActionProfiler>
         </div>
       </div>
     </ProfiledSection>
