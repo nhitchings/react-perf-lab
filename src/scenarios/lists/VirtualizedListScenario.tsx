@@ -161,8 +161,12 @@ export function VirtualizedListScenario() {
         </div>
 
         <div className="scenario-two-column">
-          <FullListPanel items={filtered} />
-          <WindowedListPanel items={filtered} />
+          <ProfiledSection id="VirtualizedListScenario:FullListPanel">
+            <FullListPanel items={filtered} />
+          </ProfiledSection>
+          <ProfiledSection id="VirtualizedListScenario:WindowedListPanel">
+            <WindowedListPanel items={filtered} />
+          </ProfiledSection>
         </div>
       </div>
     </ProfiledSection>
