@@ -227,6 +227,48 @@ a:hover {
   font-size: 0.92rem;
 }
 
+.scenario-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.scenario-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.scenario-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.scenario-panel {
+  border: 1px solid #d2dbf0;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scenario-stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.scenario-description {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.scenario-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -241,6 +283,11 @@ a:hover {
   .metrics-dock-hidden {
     width: 100%;
     display: none;
+  }
+
+  .scenario-two-column {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 

@@ -62,7 +62,7 @@ function CombinedProviderDemo() {
   const measure = useMeasuredAction("ContextBlastRadiusScenario:Combined");
   const [count, setCount] = useState(0);
   const [text, setText] = useState("");
-  const [themeTick, setThemeTick] = useState(0);
+  const [unrelatedTick, setUnrelatedTick] = useState(0);
 
   useRenderLogger("CombinedProviderDemo");
 
@@ -78,14 +78,14 @@ function CombinedProviderDemo() {
 
   return (
     <CombinedContext.Provider value={value}>
-      <div style={panelStyle}>
+      <div className="scenario-panel">
         <h4>Single combined context</h4>
-        <p style={descriptionStyle}>
+        <p className="scenario-description">
           Both consumers subscribe to the same context value object. Changing
           either field should rerender both memoized consumers.
         </p>
 
-        <div style={toolbarStyle}>
+        <div className="scenario-toolbar">
           <button
             onClick={() =>
               measure("combined-increment-count", () => {
@@ -109,15 +109,15 @@ function CombinedProviderDemo() {
           <button
             onClick={() =>
               measure("combined-unrelated-parent-update", () => {
-                setThemeTick((prev) => prev + 1);
+                setUnrelatedTick((prev) => prev + 1);
               })
             }
           >
-            Unrelated parent update ({themeTick})
+            Unrelated parent update ({unrelatedTick})
           </button>
         </div>
 
-        <div style={stackStyle}>
+        <div className="scenario-stack">
           <CombinedCountConsumer />
           <CombinedTextConsumer />
         </div>
@@ -130,7 +130,7 @@ function SplitProviderDemo() {
   const measure = useMeasuredAction("ContextBlastRadiusScenario:Split");
   const [count, setCount] = useState(0);
   const [text, setText] = useState("");
-  const [themeTick, setThemeTick] = useState(0);
+  const [unrelatedTick, setUnrelatedTick] = useState(0);
 
   useRenderLogger("SplitProviderDemo");
 
@@ -139,15 +139,15 @@ function SplitProviderDemo() {
       <SetCountContext.Provider value={setCount}>
         <TextContext.Provider value={text}>
           <SetTextContext.Provider value={setText}>
-            <div style={panelStyle}>
+            <div className="scenario-panel">
               <h4>Split contexts</h4>
-              <p style={descriptionStyle}>
+              <p className="scenario-description">
                 Each consumer subscribes to a narrower context. Changing text
                 should not rerender the memoized count consumer, and changing
                 count should not rerender the memoized text consumer.
               </p>
 
-              <div style={toolbarStyle}>
+              <div className="scenario-toolbar">
                 <button
                   onClick={() =>
                     measure("split-increment-count", () => {
@@ -171,15 +171,15 @@ function SplitProviderDemo() {
                 <button
                   onClick={() =>
                     measure("split-unrelated-parent-update", () => {
-                      setThemeTick((prev) => prev + 1);
+                      setUnrelatedTick((prev) => prev + 1);
                     })
                   }
                 >
-                  Unrelated parent update ({themeTick})
+                  Unrelated parent update ({unrelatedTick})
                 </button>
               </div>
 
-              <div style={stackStyle}>
+              <div className="scenario-stack">
                 <SplitCountConsumer />
                 <SplitTextConsumer />
               </div>
@@ -196,7 +196,7 @@ export function ContextBlastRadiusScenario() {
 
   return (
     <ProfiledSection id="ContextBlastRadiusScenario">
-      <div style={scenarioStyle}>
+      <div className="scenario-layout">
         <h3>Context Blast Radius Scenario</h3>
         <p>
           This version isolates parent rerenders from context-driven rerenders.
@@ -204,7 +204,7 @@ export function ContextBlastRadiusScenario() {
           rerender them. That makes the context subscription difference visible.
         </p>
 
-        <ul style={listStyle}>
+        <ul className="scenario-list">
           <li>
             In the <strong>combined</strong> version, changing count or text
             should rerender both consumers.
@@ -220,7 +220,7 @@ export function ContextBlastRadiusScenario() {
           </li>
         </ul>
 
-        <div style={twoColumnStyle}>
+        <div className="scenario-two-column">
           <CombinedProviderDemo />
           <SplitProviderDemo />
         </div>
@@ -228,45 +228,3 @@ export function ContextBlastRadiusScenario() {
     </ProfiledSection>
   );
 }
-
-const scenarioStyle: React.CSSProperties = {
-  display: "grid",
-  gap: 16,
-};
-
-const twoColumnStyle: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: 24,
-};
-
-const toolbarStyle: React.CSSProperties = {
-  display: "flex",
-  gap: 12,
-  flexWrap: "wrap",
-};
-
-const panelStyle: React.CSSProperties = {
-  border: "1px solid #ccc",
-  borderRadius: 8,
-  padding: 12,
-  display: "grid",
-  gap: 12,
-};
-
-const stackStyle: React.CSSProperties = {
-  display: "grid",
-  gap: 8,
-};
-
-const descriptionStyle: React.CSSProperties = {
-  margin: 0,
-  opacity: 0.85,
-};
-
-const listStyle: React.CSSProperties = {
-  margin: 0,
-  paddingLeft: 20,
-  display: "grid",
-  gap: 6,
-};

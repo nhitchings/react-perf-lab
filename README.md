@@ -1,73 +1,87 @@
-# React + TypeScript + Vite
+# React Perf Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interactive React performance playground for comparing rerender behavior across common patterns.
 
-Currently, two official plugins are available:
+## What This Project Is
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`react-perf-lab` is a small lab app built with React + TypeScript + Vite.  
+Each route demonstrates a specific rendering pattern, and a live metrics panel helps you inspect what rerendered and how long actions took.
 
-## React Compiler
+## Scenarios
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `Parent / Child Memo` (`/`)
+- `Row Callbacks` (`/callbacks`)
+- `Derived List` (`/derived`)
+- `Context Blast Radius` (`/context`)
+- `Zustand vs Context` (`/zustand-vs-context`)
 
-## Expanding the ESLint configuration
+Routes are defined in [src/app/routes.tsx](src/app/routes.tsx).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Metrics and Instrumentation
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+The app includes a docked metrics panel (show/hide toggle) that displays:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Render counts
+- Measured action durations
+- React Profiler entries
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Core files:
+
+- [src/perf/metricsStore.ts](src/perf/metricsStore.ts)
+- [src/perf/ProfiledSection.tsx](src/perf/ProfiledSection.tsx)
+- [src/hooks/useRenderLogger.ts](src/hooks/useRenderLogger.ts)
+- [src/hooks/useMeasuredAction.ts](src/hooks/useMeasuredAction.ts)
+- [src/components/MetricsPanel.tsx](src/components/MetricsPanel.tsx)
+
+## Tech Stack
+
+- React 19
+- TypeScript
+- Vite 7
+- React Router 7
+- Zustand (store comparison scenario)
+
+## Getting Started
+
+1. Install dependencies:
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Run dev server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+3. Build for production:
+
+```bash
+npm run build
+```
+
+4. Preview production build:
+
+```bash
+npm run preview
+```
+
+5. Lint:
+
+```bash
+npm run lint
+```
+
+## Project Structure
+
+- `src/app`: app shell and route registry
+- `src/scenarios`: performance demo scenarios
+- `src/perf`: profiling/metrics collection primitives
+- `src/hooks`: reusable measurement/logging hooks
+- `src/components`: UI and shared components
+
+## Notes
+
+- The goal is educational clarity, not production UI polish.
+- Most scenarios intentionally include "bad" and "good" patterns so rerender differences are easy to observe.
