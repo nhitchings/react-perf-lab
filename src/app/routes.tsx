@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { RowCallbackScenario } from "../scenarios/callbacks/RowCallbackScenario";
 import { ContextBlastRadiusScenario } from "../scenarios/context/ContextBlastRadiusScenario";
+import { KeysReconciliationScenario } from "../scenarios/lists/KeysReconciliationScenario";
+import { VirtualizedListScenario } from "../scenarios/lists/VirtualizedListScenario";
 import { DerivedListScenario } from "../scenarios/memo/DerivedListScenario";
 import { ParentChildMemoScenario } from "../scenarios/memo/ParentChildMemoScenario";
 import { ZustandVsContextScenario } from "../scenarios/stores/ZustandVsContextScenario";
@@ -54,5 +56,21 @@ export const routes: LabRoute[] = [
     description:
       "Compare selector-based store subscriptions against a combined context provider.",
     element: <ZustandVsContextScenario />,
+  },
+  {
+    id: "keys-reconciliation",
+    path: "/keys-reconciliation",
+    title: "Keys and Reconciliation",
+    description:
+      "Compare stable id keys against index keys and observe local state drift on reorder.",
+    element: <KeysReconciliationScenario />,
+  },
+  {
+    id: "virtualized-list",
+    path: "/virtualized-list",
+    title: "Virtualized List",
+    description:
+      "Compare rendering all rows versus rendering only the visible window in large lists.",
+    element: <VirtualizedListScenario />,
   },
 ];

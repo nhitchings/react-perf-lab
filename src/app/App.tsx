@@ -1,12 +1,50 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
 import { useState } from "react";
 import { routes } from "./routes";
 import { MetricsPanel } from "../components/MetricsPanel";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 
+type RouteGroup = {
+  key: string;
+  title: string;
+  routeIds: string[];
+};
+
+const routeGroups: RouteGroup[] = [
+  {
+    key: "memo",
+    title: "Memo",
+    routeIds: ["parent-child-memo", "row-callbacks", "derived-list"],
+  },
+  {
+    key: "context",
+    title: "Context",
+    routeIds: ["context-blast-radius"],
+  },
+  {
+    key: "stores",
+    title: "Stores",
+    routeIds: ["zustand-vs-context"],
+  },
+  {
+    key: "lists",
+    title: "Lists",
+    routeIds: ["keys-reconciliation", "virtualized-list"],
+  },
+];
+
 export default function App() {
   const [metricsOpen, setMetricsOpen] = useState(true);
+  const groupedRoutes = routeGroups
+    .map((group) => ({
+      ...group,
+      routes: routes.filter((route) => group.routeIds.includes(route.id)),
+    }))
+    .filter((group) => group.routes.length > 0);
+
+  const groupedRouteIds = new Set(groupedRoutes.flatMap((group) => group.routeIds));
+  const otherRoutes = routes.filter((route) => !groupedRouteIds.has(route.id));
 
   return (
     <BrowserRouter>
@@ -22,12 +60,43 @@ export default function App() {
             </Button>
           </div>
 
-          <nav className="app-nav">
-            {routes.map((route) => (
-              <Link key={route.path} to={route.path}>
-                {route.title}
-              </Link>
+          <nav className="app-nav-groups">
+            {groupedRoutes.map((group) => (
+              <div key={group.key} className="app-nav-group app-nav-group-hover">
+                <div className="app-nav-group-trigger">{group.title}</div>
+                <div className="app-nav-submenu">
+                  {group.routes.map((route) => (
+                    <NavLink
+                      key={route.path}
+                      to={route.path}
+                      className={({ isActive }) =>
+                        cn("app-nav-link", isActive && "app-nav-link-active")
+                      }
+                    >
+                      {route.title}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             ))}
+            {otherRoutes.length > 0 && (
+              <div className="app-nav-group app-nav-group-hover">
+                <div className="app-nav-group-trigger">Other</div>
+                <div className="app-nav-submenu">
+                  {otherRoutes.map((route) => (
+                    <NavLink
+                      key={route.path}
+                      to={route.path}
+                      className={({ isActive }) =>
+                        cn("app-nav-link", isActive && "app-nav-link-active")
+                      }
+                    >
+                      {route.title}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            )}
           </nav>
 
           <Routes>

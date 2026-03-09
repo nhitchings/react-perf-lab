@@ -56,7 +56,77 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.app-nav-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin-bottom: 1.25rem;
+}
+
+.app-nav-group {
+  position: relative;
+}
+
+.app-nav-group-trigger {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #374151;
+  border: 1px solid #dbe2f1;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  background: #ffffff;
+  cursor: default;
+}
+
+.app-nav-submenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  min-width: 230px;
+  display: none;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: 1px solid #dbe2f1;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.12);
+  padding: 0.55rem;
+}
+
+.app-nav-group-hover:hover .app-nav-submenu,
+.app-nav-group-hover:focus-within .app-nav-submenu {
+  display: flex;
+}
+
+.app-nav-group-hover:hover .app-nav-group-trigger,
+.app-nav-group-hover:focus-within .app-nav-group-trigger {
+  border-color: #1f3fb8;
+  color: #1f3fb8;
+}
+
+.app-nav-link {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d2dbf0;
+  border-radius: 0.5rem;
+  padding: 0.32rem 0.58rem;
+  background: #ffffff;
+}
+
+.app-nav-link-active {
+  border-color: #1f3fb8;
+  color: #ffffff;
+  background: #1f3fb8;
+  text-decoration: none;
+}
+
+.app-nav-link-active:hover {
+  text-decoration: none;
 }
 
 .ui-btn {
